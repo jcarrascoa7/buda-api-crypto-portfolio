@@ -18,7 +18,7 @@ La API expone un endpoint que:
 
 ## Stack utilizado
 
-- **Ruby**: 3.3.10
+- **Ruby**: 3.4.13
 - **Rails**: API-only (Rails 8.x)
 - **HTTP Client**: Faraday
 - **Tests**: RSpec
