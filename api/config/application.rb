@@ -44,6 +44,12 @@ module Api
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Las respuestas son JSON: el navegador no debe ejecutarlas ni enmarcarlas.
+    config.action_dispatch.default_headers.merge!(
+      "Content-Security-Policy" => "default-src 'none'; frame-ancestors 'none'",
+      "X-Frame-Options" => "DENY"
+    )
+
     # Límite de tamaño del body antes de cualquier otro middleware.
     config.middleware.insert_before 0, RequestBodyLimit
   end
