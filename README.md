@@ -134,6 +134,8 @@ bundle exec rake rswag:specs:swaggerize
 
 - Estuve viendo OpenAPI sólo permite una respuesta por status code, por lo que preferí dejar todas las demás como ejemplos en Swagger pero de todas maneras testearlas con RSpec. Queda bien largo, pero queda bien documentado y testeado.
 
+- Para no martillar a Buda, todas las valorizaciones comparten los precios de `/tickers` durante 5 segundos (a lo más una llamada a Buda cada 5 s por proceso), y cada IP puede hacer hasta 30 valorizaciones por minuto (después recibe `429` con `Retry-After: 60`).
+
 ## Supuestos
 
 - Consideré el “precio en tiempo real” del que se hablaba en el enunciado como el `last_price` para seguir con la decisión anterior de intentar hacer una única llamada. Si hubiera utilizado el endpoint `{market_id}/ticker` hubiera podido utilizar el `min_ask` y el `max_bid` para obtener el precio promedio, pero veo esa solución menos eficiente (y en algunos casos menos precisa).
