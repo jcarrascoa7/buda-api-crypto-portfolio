@@ -5,8 +5,8 @@ module Api
 
       def value
         result = PortfolioValuation.new(
-          portfolio: portfolio_params,
-          fiat_currency: params[:fiat_currency]
+          portfolio: valuation_params[:portfolio],
+          fiat_currency: valuation_params[:fiat_currency]
         ).call
 
         render json: result, status: :ok
@@ -18,8 +18,10 @@ module Api
 
       private
 
-      def portfolio_params
-        params[:portfolio]&.to_unsafe_h || {}
+      # Lista blanca: solo estos dos campos llegan al servicio. `portfolio: {}`
+      # acepta cualquier clave; PortfolioValuation valida símbolos y montos.
+      def valuation_params
+        @valuation_params ||= params.permit(:fiat_currency, portfolio: {}).to_h
       end
     end
   end
