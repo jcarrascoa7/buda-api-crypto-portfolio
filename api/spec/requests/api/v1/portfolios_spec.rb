@@ -16,11 +16,14 @@ RSpec.describe "Api::V1::Portfolios", type: :request do
         properties: {
           portfolio: {
             type: :object,
-            additionalProperties: { type: :number },
+            description: "Símbolo (1 a 10 letras o números) => cantidad. Máximo 50 criptomonedas.",
+            maxProperties: 50,
+            additionalProperties: { type: :number, exclusiveMinimum: true, minimum: 0, maximum: 1e15 },
             example: { "BTC" => 0.5, "ETH" => 2.0 }
           },
           fiat_currency: {
             type: :string,
+            pattern: "^[A-Za-z0-9]{2,10}$",
             example: "CLP"
           }
         },
@@ -82,6 +85,22 @@ RSpec.describe "Api::V1::Portfolios", type: :request do
           cantidad_invalida: {
             summary: "Cantidad <= 0",
             value: { error: "cantidad de 'BTC' en portfolio debe ser mayor a 0" }
+          },
+          cantidad_excesiva: {
+            summary: "Cantidad sobre el máximo (1e15) o no finita",
+            value: { error: "cantidad de 'BTC' en portfolio excede el máximo permitido" }
+          },
+          simbolo_invalido: {
+            summary: "Símbolo con caracteres no permitidos",
+            value: { error: "símbolo inválido en portfolio: usa de 1 a 10 letras o números" }
+          },
+          fiat_invalida: {
+            summary: "fiat_currency con caracteres no permitidos",
+            value: { error: "fiat_currency inválido: usa de 2 a 10 letras o números" }
+          },
+          demasiadas_monedas: {
+            summary: "Más de 50 criptomonedas",
+            value: { error: "portfolio no puede tener más de 50 criptomonedas" }
           }
         }
 
