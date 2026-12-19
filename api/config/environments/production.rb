@@ -18,14 +18,11 @@ Rails.application.configure do
   # Enable serving of images, stylesheets, and JavaScripts from an asset server.
   # config.asset_host = "http://assets.example.com"
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
-
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
-
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # Render termina TLS en su proxy y redirige siempre HTTP a HTTPS, así que la
+  # app asume SSL (sin redirecciones propias ni riesgo de loops) y force_ssl
+  # agrega Strict-Transport-Security y cookies seguras.
+  config.assume_ssl = true
+  config.force_ssl = true
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
@@ -66,12 +63,15 @@ Rails.application.configure do
   # the I18n.default_locale when a translation cannot be found).
   config.i18n.fallbacks = true
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Solo se aceptan requests al hostname del servicio (protección contra DNS
+  # rebinding y Host header). Render define RENDER_EXTERNAL_HOSTNAME; un dominio
+  # propio se agrega en APP_HOSTS (separados por comas).
+  config.hosts = [
+    ENV["RENDER_EXTERNAL_HOSTNAME"],
+    "buda-api-crypto-portfolio.onrender.com",
+    *ENV.fetch("APP_HOSTS", "").split(",").map(&:strip)
+  ].compact_blank.uniq
+
+  # Los health checks pueden llegar con la IP interna como Host.
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

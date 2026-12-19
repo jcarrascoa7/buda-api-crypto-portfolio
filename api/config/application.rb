@@ -11,7 +11,8 @@ require "action_mailer/railtie"
 # require "action_mailbox/engine"
 # require "action_text/engine"
 require "action_view/railtie"
-require "action_cable/engine"
+# ActionCable no se usa: cargarlo montaba /cable (websockets) en producción.
+# require "action_cable/engine"
 require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
@@ -42,6 +43,12 @@ module Api
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # Las respuestas son JSON: el navegador no debe ejecutarlas ni enmarcarlas.
+    config.action_dispatch.default_headers.merge!(
+      "Content-Security-Policy" => "default-src 'none'; frame-ancestors 'none'",
+      "X-Frame-Options" => "DENY"
+    )
 
     # Límite de tamaño del body antes de cualquier otro middleware.
     config.middleware.insert_before 0, RequestBodyLimit
