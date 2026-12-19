@@ -31,6 +31,10 @@ threads threads_count, threads_count
 # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
 port ENV.fetch("PORT", 3000)
 
+# Puma responde 413 a bodies sobre 16 KB sin leerlos completos (también los
+# chunked). Debe coincidir con RequestBodyLimit::MAX_BYTES.
+http_content_length_limit 16 * 1024
+
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
