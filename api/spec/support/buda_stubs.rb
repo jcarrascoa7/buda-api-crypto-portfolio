@@ -33,3 +33,11 @@ end
 RSpec.configure do |config|
   config.include BudaStubs
 end
+
+# Cada ejemplo parte sin precios en caché ni conteos de rate limit.
+RSpec.configure do |config|
+  config.before do
+    BudaClient::TICKERS_CACHE.clear
+    Api::V1::PortfoliosController::RATE_LIMIT_STORE.clear
+  end
+end

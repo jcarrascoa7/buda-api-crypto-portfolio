@@ -5,6 +5,11 @@ class BudaClient
   # /tickers pesa unos pocos KB; más que esto no es una respuesta legítima.
   MAX_RESPONSE_BYTES = 1024 * 1024
   MAX_JSON_NESTING = 8
+  # Todas las valorizaciones comparten los precios por unos segundos: sin
+  # importar cuánto tráfico reciba la API, el proceso pide /tickers a lo más
+  # una vez cada TICKERS_TTL.
+  TICKERS_TTL = 5.seconds
+  TICKERS_CACHE = ActiveSupport::Cache::MemoryStore.new
 
   class ApiError < StandardError
     def initialize(message = "no se pudo obtener precios desde Buda")
@@ -23,6 +28,12 @@ class BudaClient
   end
 
   def fetch_tickers
+    TICKERS_CACHE.fetch("tickers", expires_in: TICKERS_TTL) { fetch_tickers_from_buda }
+  end
+
+  private
+
+  def fetch_tickers_from_buda
     body = get_json("tickers")
     tickers = body["tickers"] if body.is_a?(Hash)
     raise InvalidResponse, "la respuesta no trae la lista de tickers" unless tickers.is_a?(Array)
@@ -36,8 +47,6 @@ class BudaClient
     Rails.logger.warn("[BudaClient] #{e.class}: #{e.message}")
     raise ApiError
   end
-
-  private
 
   # Lee la respuesta por partes y corta apenas supera MAX_RESPONSE_BYTES.
   def get_json(path)
