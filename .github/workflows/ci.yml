@@ -5,6 +5,9 @@ on:
     branches: [main]
   push:
     branches: [main]
+  # Cada lunes: avisa de CVE nuevos en las gemas aunque no haya PRs.
+  schedule:
+    - cron: "0 12 * * 1"
 
 # Solo lectura: el workflow no publica nada ni usa secretos.
 permissions:
