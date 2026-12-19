@@ -128,6 +128,10 @@ o directamente en la carpeta `./api`:
 bundle exec rake rswag:specs:swaggerize
 ```
 
+## Seguridad
+
+Los controles de seguridad y cómo verificarlos están en [`docs/SEGURIDAD.md`](docs/SEGURIDAD.md).
+
 ## Algunas decisiones de diseño
 
 - Decidí utilizar el endpoint `tickers` en lugar de `{market_id}/ticker` para obtener los precios de los mercados ya que, en caso de que el portafolio tenga demasiadas criptomonedas, habría que hacer una petición por cada una de ellas, lo cual podría ser costoso en términos de tiempo y recursos.
