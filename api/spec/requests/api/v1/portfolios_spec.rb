@@ -3,6 +3,8 @@
 require "swagger_helper"
 
 RSpec.describe "Api::V1::Portfolios", type: :request do
+  before { stub_buda_tickers }
+
   path "/api/v1/portfolios/value" do
     post "Valoriza un portafolio cripto en una moneda fiat" do
       tags "Portfolios"
@@ -50,7 +52,8 @@ RSpec.describe "Api::V1::Portfolios", type: :request do
           data = JSON.parse(response.body)
           expect(data["fiat_currency"]).to eq("CLP")
           expect(data["details"].size).to eq(2)
-          expect(data["total"]).to be > 0
+          expect(data["total"]).to eq(36_000_000.0)
+          expect(a_request(:get, BudaStubs::TICKERS_URL)).to have_been_made.once
         end
       end
 
@@ -108,6 +111,8 @@ end
 RSpec.describe "Api::V1::Portfolios validations", type: :request do
   describe "POST /api/v1/portfolios/value" do
     let(:headers) { { "Content-Type" => "application/json" } }
+
+    before { stub_buda_tickers }
 
     it "retorna 422 cuando portfolio está vacío" do
       post "/api/v1/portfolios/value",

@@ -40,3 +40,8 @@ group :development, :test do
   gem "rspec-rails", "~> 8.0"
   gem "rswag-specs", "~> 2.17"  # Este sí puede quedar aquí (solo genera specs)
 end
+
+group :test do
+  # Bloquea toda conexión de red en los specs: Buda se simula con stubs
+  gem "webmock", "~> 5.1"
+end
